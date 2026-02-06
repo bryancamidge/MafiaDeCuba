@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <title>Mafia de Cuba</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Setup Screen -->
+    <section id="setup-screen" class="screen active">
+        <div class="screen-content">
+            <h1 class="title">Mafia de Cuba</h1>
+            <div class="cigar-box setup-box">
+                <div class="box-clasp"></div>
+                <div class="box-content">
+                    <div class="form-group">
+                        <label for="player-count">Number of Players (6-12)</label>
+                        <div class="number-input-group">
+                            <button type="button" class="number-btn minus" data-target="player-count">-</button>
+                            <input type="number" id="player-count" min="6" max="12" value="6">
+                            <button type="button" class="number-btn plus" data-target="player-count">+</button>
+                        </div>
+                    </div>
+
+                    <div id="player-names-container" class="form-group">
+                        <label>Player Names (clockwise from Godfather)</label>
+                        <div id="player-names-list"></div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="diamond-count">Diamonds in the Box</label>
+                        <div class="number-input-group">
+                            <button type="button" class="number-btn minus" data-target="diamond-count">-</button>
+                            <input type="number" id="diamond-count" min="1" max="99" value="21">
+                            <button type="button" class="number-btn plus" data-target="diamond-count">+</button>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="badge-count">Loyalty Badges</label>
+                        <div class="number-input-group">
+                            <button type="button" class="number-btn minus" data-target="badge-count">-</button>
+                            <input type="number" id="badge-count" min="0" max="20" value="1">
+                            <button type="button" class="number-btn plus" data-target="badge-count">+</button>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="fbi-count">FBI Agent Badges</label>
+                        <div class="number-input-group">
+                            <button type="button" class="number-btn minus" data-target="fbi-count">-</button>
+                            <input type="number" id="fbi-count" min="0" max="5" value="1">
+                            <button type="button" class="number-btn plus" data-target="fbi-count">+</button>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="driver-count">Driver Badges</label>
+                        <div class="number-input-group">
+                            <button type="button" class="number-btn minus" data-target="driver-count">-</button>
+                            <input type="number" id="driver-count" min="0" max="5" value="1">
+                            <button type="button" class="number-btn plus" data-target="driver-count">+</button>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="mistakes-allowed">Mistakes Allowed (Forgiveness)</label>
+                        <div class="number-input-group">
+                            <button type="button" class="number-btn minus" data-target="mistakes-allowed">-</button>
+                            <input type="number" id="mistakes-allowed" min="0" max="10" value="0">
+                            <button type="button" class="number-btn plus" data-target="mistakes-allowed">+</button>
+                        </div>
+                    </div>
+
+                    <div class="form-group checkbox-group">
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="cleaner-enabled">
+                            <span class="checkbox-text">Include Cleaner Badge</span>
+                        </label>
+                        <span class="form-hint">The Cleaner can shout "POW!" to intercept accusations</span>
+                    </div>
+                </div>
+            </div>
+
+            <button id="start-game-btn" class="btn btn-primary btn-large">Start Game</button>
+            <p id="setup-error" class="error-text"></p>
+        </div>
+    </section>
+
+    <!-- Boss Intro Screen -->
+    <section id="boss-intro-screen" class="screen">
+        <div class="screen-content">
+            <h1 class="title">You are The Godfather</h1>
+            <p class="subtitle" id="boss-name-display"></p>
+
+            <div class="cigar-box">
+                <div class="box-clasp"></div>
+                <div class="box-content">
+                    <h2>Your Cigar Box Contains:</h2>
+                    <div class="inventory-display">
+                        <div class="inventory-item">
+                            <div class="diamond-icon large"></div>
+                            <span id="boss-diamonds">0</span> Diamonds
+                        </div>
+                        <div class="inventory-item">
+                            <div class="badge-icon large"></div>
+                            <span id="boss-badges">0</span> Loyalty Badges
+                        </div>
+                        <div class="inventory-item">
+                            <div class="fbi-icon large"></div>
+                            <span id="boss-fbi">0</span> FBI Badges
+                        </div>
+                        <div class="inventory-item">
+                            <div class="driver-icon large"></div>
+                            <span id="boss-driver">0</span> Driver Badges
+                        </div>
+                        <div class="inventory-item" id="boss-cleaner-item" style="display: none;">
+                            <div class="cleaner-icon large"></div>
+                            <span id="boss-cleaner">0</span> Cleaner Badge
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <p class="instructions">Pass the phone clockwise. Each player will secretly choose what to take from your box.</p>
+
+            <button id="boss-ready-btn" class="btn btn-primary btn-large">Pass the Phone</button>
+        </div>
+    </section>
+
+    <!-- Passing Screen -->
+    <section id="passing-screen" class="screen">
+        <div class="screen-content centered">
+            <h1 class="title passing-title">Pass to</h1>
+            <p class="player-name-large" id="passing-to-name"></p>
+            <p class="instructions">Hand the phone to this player, then tap below.</p>
+            <button id="player-ready-btn" class="btn btn-primary btn-large">I'm Ready</button>
+        </div>
+    </section>
+
+    <!-- Player Turn Screen -->
+    <section id="player-turn-screen" class="screen">
+        <div class="screen-content">
+            <div class="privacy-banner">
+                <span class="eye-icon">👁️</span> PRIVATE - Hide your screen!
+            </div>
+
+            <h1 class="title" id="current-player-name"></h1>
+
+            <div class="cigar-box">
+                <div class="box-clasp"></div>
+                <div class="box-content">
+                    <h2>The Box Contains:</h2>
+                    <div class="inventory-display">
+                        <div class="inventory-item">
+                            <div class="diamond-icon"></div>
+                            <span id="turn-diamonds">0</span> Diamonds
+                        </div>
+                        <div class="inventory-item">
+                            <div class="badge-icon"></div>
+                            <span id="turn-badges">0</span> Loyalty Badges
+                        </div>
+                        <div class="inventory-item">
+                            <div class="fbi-icon"></div>
+                            <span id="turn-fbi">0</span> FBI Badges
+                        </div>
+                        <div class="inventory-item">
+                            <div class="driver-icon"></div>
+                            <span id="turn-driver">0</span> Driver Badges
+                        </div>
+                        <div class="inventory-item" id="turn-cleaner-item" style="display: none;">
+                            <div class="cleaner-icon"></div>
+                            <span id="turn-cleaner">0</span> Cleaner Badge
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="choice-buttons">
+                <button id="take-badge-btn" class="btn btn-choice btn-loyal">
+                    <div class="badge-icon"></div>
+                    Take Loyalty Badge
+                    <span class="choice-desc">Stay loyal to the Godfather</span>
+                </button>
+
+                <button id="steal-diamonds-btn" class="btn btn-choice btn-steal">
+                    <div class="diamond-icon"></div>
+                    Steal Diamonds
+                    <span class="choice-desc">Take from the Godfather</span>
+                </button>
+
+                <button id="take-fbi-btn" class="btn btn-choice btn-fbi">
+                    <div class="fbi-icon"></div>
+                    Become FBI Agent
+                    <span class="choice-desc">Win if the Godfather accuses you!</span>
+                </button>
+
+                <button id="take-driver-btn" class="btn btn-choice btn-driver">
+                    <div class="driver-icon"></div>
+                    Become The Driver
+                    <span class="choice-desc">Win if player to your right wins!</span>
+                </button>
+
+                <button id="take-cleaner-btn" class="btn btn-choice btn-cleaner" style="display: none;">
+                    <div class="cleaner-icon"></div>
+                    Become The Cleaner
+                    <span class="choice-desc">Shout "POW!" to intercept accusations!</span>
+                </button>
+
+                <button id="take-nothing-btn" class="btn btn-choice btn-urchin" style="display: none;">
+                    <div class="urchin-icon">🐀</div>
+                    Take Nothing (Urchin)
+                    <span class="choice-desc">Win if any thief wins!</span>
+                </button>
+            </div>
+
+            <!-- Badge Removal Panel (First Player Only) -->
+            <div id="badge-removal-panel" class="panel hidden">
+                <h3>Remove a badge from the game?</h3>
+                <p class="panel-desc">As the first player, you may secretly remove one badge.</p>
+                <div class="badge-removal-buttons">
+                    <button id="remove-loyalty-btn" class="btn btn-removal btn-loyal">
+                        <div class="badge-icon"></div>
+                        Remove Loyalty
+                    </button>
+                    <button id="remove-fbi-btn" class="btn btn-removal btn-fbi">
+                        <div class="fbi-icon"></div>
+                        Remove FBI
+                    </button>
+                    <button id="remove-driver-btn" class="btn btn-removal btn-driver">
+                        <div class="driver-icon"></div>
+                        Remove Driver
+                    </button>
+                    <button id="remove-cleaner-btn" class="btn btn-removal btn-cleaner" style="display: none;">
+                        <div class="cleaner-icon"></div>
+                        Remove Cleaner
+                    </button>
+                </div>
+                <button id="skip-removal-btn" class="btn btn-secondary">Skip (Remove Nothing)</button>
+            </div>
+
+            <!-- Diamond Steal Slider -->
+            <div id="steal-amount-panel" class="panel hidden">
+                <h3>How many diamonds?</h3>
+                <div class="steal-slider-container">
+                    <input type="range" id="steal-slider" min="1" max="10" value="1">
+                    <div class="steal-amount-display">
+                        <span id="steal-amount-value">1</span> Diamond(s)
+                    </div>
+                </div>
+                <div class="panel-buttons">
+                    <button id="cancel-steal-btn" class="btn btn-secondary">Cancel</button>
+                    <button id="confirm-steal-btn" class="btn btn-steal">Steal!</button>
+                </div>
+            </div>
+
+            <!-- Confirmation Panel -->
+            <div id="confirm-panel" class="panel hidden">
+                <h3 id="confirm-text"></h3>
+                <div class="panel-buttons">
+                    <button id="cancel-choice-btn" class="btn btn-secondary">Cancel</button>
+                    <button id="confirm-choice-btn" class="btn btn-primary">Confirm</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Boss Return Screen -->
+    <section id="boss-return-screen" class="screen">
+        <div class="screen-content centered">
+            <h1 class="title">Return to The Godfather</h1>
+            <p class="instructions">Pass the phone back to the Godfather.</p>
+            <button id="boss-return-ready-btn" class="btn btn-primary btn-large">I'm The Godfather</button>
+        </div>
+    </section>
+
+    <!-- Boss Summary Screen -->
+    <section id="boss-summary-screen" class="screen">
+        <div class="screen-content">
+            <h1 class="title">The Box Has Returned</h1>
+
+            <div class="cigar-box damaged">
+                <div class="box-clasp"></div>
+                <div class="box-content">
+                    <h2>What's Left:</h2>
+                    <div class="inventory-display">
+                        <div class="inventory-item">
+                            <div class="diamond-icon"></div>
+                            <span id="summary-diamonds">0</span> Diamonds
+                        </div>
+                        <div class="inventory-item">
+                            <div class="badge-icon"></div>
+                            <span id="summary-badges">0</span> Loyalty Badges
+                        </div>
+                        <div class="inventory-item">
+                            <div class="fbi-icon"></div>
+                            <span id="summary-fbi">0</span> FBI Badges
+                        </div>
+                        <div class="inventory-item">
+                            <div class="driver-icon"></div>
+                            <span id="summary-driver">0</span> Driver Badges
+                        </div>
+                        <div class="inventory-item" id="summary-cleaner-item" style="display: none;">
+                            <div class="cleaner-icon"></div>
+                            <span id="summary-cleaner">0</span> Cleaner Badge
+                        </div>
+                    </div>
+
+                    <div class="missing-summary">
+                        <h3>Missing:</h3>
+                        <p id="missing-diamonds-text" class="missing-item"></p>
+                        <p id="missing-badges-text" class="missing-item"></p>
+                        <p id="missing-fbi-text" class="missing-item"></p>
+                        <p id="missing-driver-text" class="missing-item"></p>
+                        <p id="missing-cleaner-text" class="missing-item" style="display: none;"></p>
+                    </div>
+                </div>
+            </div>
+
+            <p class="instructions">Time to find the thieves! Accuse players one at a time.</p>
+            <p class="forgiveness-info">Mistakes allowed: <span id="summary-mistakes-allowed">0</span></p>
+
+            <button id="start-accusations-btn" class="btn btn-primary btn-large">Begin Accusations</button>
+        </div>
+    </section>
+
+    <!-- Accusation Screen -->
+    <section id="accusation-screen" class="screen">
+        <div class="screen-content">
+            <h1 class="title">Make Your Accusations</h1>
+
+            <div class="accusation-status">
+                <div class="status-item">
+                    <div class="diamond-icon small"></div>
+                    <span>To recover: <strong id="diamonds-to-recover">0</strong></span>
+                </div>
+                <div class="status-item">
+                    <span>Mistakes: <strong id="current-mistakes">0</strong> / <strong id="max-mistakes">0</strong></span>
+                </div>
+            </div>
+
+            <div id="player-list" class="player-list">
+                <!-- Player buttons generated by JS -->
+            </div>
+
+            <button id="stop-accusations-btn" class="btn btn-secondary btn-large">Done Accusing</button>
+        </div>
+    </section>
+
+    <!-- POW Opportunity Screen -->
+    <section id="pow-opportunity-screen" class="screen">
+        <div class="screen-content centered">
+            <h1 class="title">Accusation Made!</h1>
+            <p class="subtitle">The Godfather has accused:</p>
+            <p class="player-name-large" id="accused-name-display"></p>
+
+            <div class="pow-opportunity-box">
+                <div class="pow-icon">🔫</div>
+                <h2>CLEANER OPPORTUNITY</h2>
+                <p>If you are The Cleaner, shout "POW!" and tap the button!</p>
+            </div>
+
+            <div class="pow-buttons">
+                <button id="declare-pow-btn" class="btn btn-pow btn-large">POW!</button>
+                <button id="skip-pow-btn" class="btn btn-secondary btn-large">Continue to Reveal</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- POW Reveal Screen -->
+    <section id="pow-reveal-screen" class="screen">
+        <div class="screen-content centered">
+            <div id="pow-reveal-content" class="reveal-content">
+                <!-- Filled by JS -->
+            </div>
+            <button id="continue-after-pow-btn" class="btn btn-primary btn-large">Continue</button>
+        </div>
+    </section>
+
+    <!-- Reveal Screen -->
+    <section id="reveal-screen" class="screen">
+        <div class="screen-content centered">
+            <div id="reveal-content" class="reveal-content">
+                <!-- Filled by JS -->
+            </div>
+            <button id="continue-accusations-btn" class="btn btn-primary btn-large">Continue</button>
+        </div>
+    </section>
+
+    <!-- Final Results Screen -->
+    <section id="final-results-screen" class="screen">
+        <div class="screen-content">
+            <div id="results-banner" class="results-banner">
+                <!-- Winner banner filled by JS -->
+            </div>
+
+            <div id="results-stats" class="results-stats">
+                <!-- Stats filled by JS -->
+            </div>
+
+            <div id="all-players-reveal" class="all-players-reveal">
+                <h2>All Players Revealed</h2>
+                <div id="players-results-list">
+                    <!-- Player results filled by JS -->
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="new-boss-select">Change Godfather for Next Game</label>
+                <select id="new-boss-select"></select>
+            </div>
+
+            <button id="play-again-btn" class="btn btn-primary btn-large">Play Again</button>
+        </div>
+    </section>
+
+    <script src="game.js"></script>
+</body>
+</html>
